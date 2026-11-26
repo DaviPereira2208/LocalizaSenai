@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LocalizaSenai | Gestão Automotiva</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="header">
+    <a href="#" class="logo">
+        <span class="logo-icon">LS</span>
+        <span>LOCALIZA<span class="gold">SENAI</span></span>
+    </a>
+
+    <nav>
+        <a href="#inicio">Início</a>
+        <a href="#cadastro">Cadastrar</a>
+        <a href="#estoque">Estoque</a>
+    </nav>
+
+    <a href="#cadastro" class="header-button">Novo veículo +</a>
+</header>
+
+<section class="hero" id="inicio">
+
+    <div class="hero-content">
+        <span class="tag">GESTÃO AUTOMOTIVA</span>
+
+        <h1>
+            Encontre seu próximo
+            <span>grande destino.</span>
+        </h1>
+
+        <p>
+            Gerencie seu estoque de veículos de maneira simples,
+            moderna e eficiente com o LocalizaSenai.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="#estoque" class="btn-primary">Ver veículos</a>
+            <a href="#cadastro" class="btn-outline">Cadastrar veículo</a>
+        </div>
+    </div>
+
+    <div class="hero-bottom">
+        <span>LOCALIZA SENAI</span>
+        <span>TECNOLOGIA • DESEMPENHO • INOVAÇÃO</span>
+    </div>
+
+</section>
+
+<main>
+
+    <section class="stats">
+        <div class="stat-card">
+            <span class="stat-icon">🚘</span>
+            <div>
+                <p>Veículos cadastrados</p>
+                <h2 id="totalVeiculos">0</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon">⚡</span>
+            <div>
+                <p>Sistema</p>
+                <h2>Online</h2>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="cadastro">
+
+        <div class="section-heading">
+            <div>
+                <span class="tag">GERENCIAMENTO</span>
+                <h2>Cadastrar veículo</h2>
+                <p>Adicione um novo veículo ao seu estoque.</p>
+            </div>
+        </div>
+
+        <form id="formVeiculo" class="form-card">
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Marca</label>
+                    <input type="text" id="marca" placeholder="Ex: Toyota" required>
+                </div>
+
+                <div class="field">
+                    <label>Modelo</label>
+                    <input type="text" id="modelo" placeholder="Ex: Corolla" required>
+                </div>
+
+                <div class="field">
+                    <label>Ano</label>
+                    <input type="number" id="ano" placeholder="Ex: 2024" required>
+                </div>
+
+                <div class="field">
+                    <label>Cor</label>
+                    <input type="text" id="cor" placeholder="Ex: Preto" required>
+                </div>
+
+                <div class="field">
+                    <label>Motor</label>
+                    <input type="text" id="motor" placeholder="Ex: 2.0 Flex" required>
+                </div>
+
+                <div class="field">
+                    <label>Preço (R$)</label>
+                    <input type="number" id="preco" placeholder="Ex: 120000" min="0" step="0.01" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn-primary submit-button">
+                Cadastrar veículo +
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="section" id="estoque">
+
+        <div class="section-heading">
+            <div>
+                <span class="tag">NOSSO INVENTÁRIO</span>
+                <h2>Veículos disponíveis</h2>
+                <p>Confira os veículos cadastrados no sistema.</p>
+            </div>
+        </div>
+
+        <div id="listaVeiculos" class="vehicle-grid">
+            <p>Carregando veículos...</p>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    <a href="#" class="logo">
+        <span class="logo-icon">LS</span>
+        <span>LOCALIZA<span class="gold">SENAI</span></span>
+    </a>
+
+    <p>© 2026 LocalizaSenai. Todos os direitos reservados.</p>
+</footer>
+
+<script>
+
+    const API = "/api/localiza";
+
+    const formulario = document.getElementById("formVeiculo");
+    const lista = document.getElementById("listaVeiculos");
+    const total = document.getElementById("totalVeiculos");
+
+    const fotos = [
+        "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=700",
+        "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=700",
+        "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=700",
+        "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=700"
+    ];
+
+    async function carregarVeiculos() {
+
+        try {
+
+            const resposta = await fetch(API);
+
+            if (!resposta.ok) {
+                throw new Error("Erro ao buscar veículos");
+            }
+
+            const veiculos = await resposta.json();
+
+            lista.innerHTML = "";
+
+            total.textContent = veiculos.length;
+
+            if (veiculos.length === 0) {
+                lista.innerHTML = `
+                    <p class="empty">Nenhum veículo cadastrado ainda.</p>
+                `;
+                return;
+            }
+
+            veiculos.forEach((v, index) => {
+
+                const card = document.createElement("article");
+                card.className = "vehicle-card";
+
+                const imagem = document.createElement("img");
+                imagem.src = fotos[index % fotos.length];
+                imagem.alt = "Imagem ilustrativa de veículo";
+                imagem.className = "vehicle-image";
+
+                const info = document.createElement("div");
+                info.className = "vehicle-info";
+
+                const marca = document.createElement("span");
+                marca.className = "vehicle-brand";
+                marca.textContent = v.marca;
+
+                const titulo = document.createElement("h3");
+                titulo.textContent = v.modelo;
+
+                const detalhes = document.createElement("p");
+                detalhes.textContent =
+                    `${v.ano} • ${v.cor} • Motor ${v.motor}`;
+
+                const preco = document.createElement("strong");
+                preco.className = "vehicle-price";
+                preco.textContent = Number(v.preco).toLocaleString(
+                    "pt-BR",
+                    { style: "currency", currency: "BRL" }
+                );
+
+                info.append(marca, titulo, detalhes, preco);
+                card.append(imagem, info);
+                lista.appendChild(card);
+
+            });
+
+        } catch (erro) {
+
+            lista.textContent = "Não foi possível carregar os veículos.";
+            console.error(erro);
+
+        }
+
+    }
+
+    formulario.addEventListener("submit", async (evento) => {
+
+        evento.preventDefault();
+
+        const veiculo = {
+            marca: document.getElementById("marca").value,
+            modelo: document.getElementById("modelo").value,
+            ano: Number(document.getElementById("ano").value),
+            cor: document.getElementById("cor").value,
+            motor: document.getElementById("motor").value,
+            preco: Number(document.getElementById("preco").value)
+        };
+
+        try {
+
+            const resposta = await fetch(API, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(veiculo)
+            });
+
+            if (!resposta.ok) {
+                throw new Error("Erro ao cadastrar");
+            }
+
+            alert("Veículo cadastrado com sucesso!");
+
+            formulario.reset();
+
+            carregarVeiculos();
+
+        } catch (erro) {
+
+            alert("Não foi possível cadastrar o veículo.");
+            console.error(erro);
+
+        }
+
+    });
+
+    carregarVeiculos();
+
+</script>
+
+</body>
+</html>
